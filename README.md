@@ -22,7 +22,7 @@ Documentation:
 
 | Part | Needs |
 |---|---|
-| Issuer workspace, API, UI, licence server, Node SDK | Node 12.17 or later (tested on 12.22). Runtime packages: `hash-wasm`, `better-sqlite3-multiple-ciphers` (prebuilt, no compiler). |
+| Issuer workspace, API, UI, licence server, Node SDK | Node 12.17 or later (tested on 12.22) and npm 6 or later (tested on 6.14). Runtime packages: `hash-wasm`, `better-sqlite3-multiple-ciphers` (prebuilt, no compiler), `react` and `react-dom` 18. |
 | Python SDK and issuer tools | Python 3.7 or later: `cryptography`, `argon2-cffi`; `sqlcipher3-wheels` for SQLCipher products. |
 | Java SDK | Java 8 or later; no dependencies. Includes its own AES-256 for old Java 8 runtimes limited to 128-bit keys. |
 | Desktop app (optional) | Electron 22.3.27, a dev dependency that installs on Node 12. Windows. See [desktop/README.md](desktop/README.md). |
@@ -31,7 +31,7 @@ Documentation:
 ## Build and test
 
 ```sh
-npm install
+npm install                                           # at the project root only
 npm test                                              # compiles and runs the Node suite (95 tests)
 cd python && python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 .venv/Scripts/python -m unittest discover -s . -p "test_*.py" -t .    # 18 tests
@@ -48,6 +48,15 @@ The Node suite also runs the cross-language tests:
 
 `DPLS_TEST_ONLY=text npm test` runs only the tests whose name contains `text`.
 
+### One shared node_modules
+
+The whole project uses a single `node_modules` folder at the root. npm 6 has no workspaces, so this relies on Node's normal module lookup: code in `desktop/` (or any other subfolder) that cannot find a package nearby looks in the parent folders and finds it in the root `node_modules`.
+
+- Add every dependency to the root `package.json`, including ones used only by `desktop/` or `ui/`.
+- `desktop/package.json` declares no dependencies. Do not run `npm install` inside `desktop/`, because that creates a second `node_modules` there.
+- After changing dependencies, run `npm install` at the root so `package-lock.json` stays in step.
+- `scripts/package.js` copies only the runtime modules it names into the release package. A new runtime dependency must be added to its list as well.
+
 GitHub CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the Node suite on Ubuntu and Windows, the Python tests, and the C SDK on Ubuntu, macOS and Windows.
 
 ## Run it
@@ -61,7 +70,7 @@ dpls init  --ws ws --issuer-id acme --name "ACME Data"    # vault, keys, encrypt
 dpls serve --ws ws                                       # UI at http://127.0.0.1:7443/, API under /api/v1
 ```
 
-Or open it in the desktop app: `npx electron desktop` on Windows. It asks for the workspace folder and the passphrase, then starts `serve` itself on a free local port ([desktop/README.md](desktop/README.md)).
+Or open it in the desktop app: `npm run desktop` (or `npx electron desktop`) on Windows. It asks for the workspace folder and the passphrase, then starts `serve` itself on a free local port ([desktop/README.md](desktop/README.md)).
 
 In the Management Studio (or through the API):
 

@@ -7,7 +7,9 @@
     "build": "tsc -p .",
     "test": "tsc -p . && node dist/test/index.js",
     "dpls": "node dist/src/cli.js",
-    "package": "tsc -p . && node scripts/package.js"
+    "package": "tsc -p . && node scripts/package.js",
+    "desktop": "electron desktop",
+    "desktop:selftest": "electron desktop --selftest"
   },
   "license": "UNLICENSED",
   "devDependencies": {
@@ -18,13 +20,16 @@
   },
   "dependencies": {
     "better-sqlite3-multiple-ciphers": "^7.6.2",
-    "hash-wasm": "^4.9.0"
+    "hash-wasm": "^4.9.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "bin": {
     "dpls": "dist/src/cli.js"
   },
   "private": true,
   "engines": {
-    "node": ">=12.17"
+    "node": ">=12.17",
+    "npm": ">=6"
   }
 }

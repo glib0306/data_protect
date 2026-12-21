@@ -37,9 +37,11 @@ Any supervising program can use `--secrets-stdin` the same way. It writes one li
 |---|---|
 | Portable package | `dpls-studio.cmd`, or `desktop\DPLS Studio.exe` |
 | Installed package | Start menu > DPLS > **DPLS Studio** |
-| Source checkout | `npm run build`, then `npx electron desktop` (uses `node` on PATH and `dist/src/cli.js`; override with `DPLS_NODE` and `DPLS_CLI`) |
+| Source checkout | `npm run build`, then `npm run desktop` at the root, `npm start` in `desktop/`, or `npx electron desktop` (uses `node` on PATH and `dist/src/cli.js`; override with `DPLS_NODE` and `DPLS_CLI`) |
 
-`node scripts/package.js` adds the app to the package when Electron is installed in `node_modules` (`--no-desktop` leaves it out; it adds about 220 MB). The executable keeps Electron's icon, because changing it would need another tool (rcedit).
+This folder has no dependencies and no `node_modules` of its own. Electron and everything else come from the project's root `node_modules`, so run `npm install` at the root, never here. See "One shared node_modules" in the [main README](../README.md).
+
+`node scripts/package.js` adds the app to the package when Electron is installed in the root `node_modules` (`--no-desktop` leaves it out; it adds about 220 MB). The executable keeps Electron's icon, because changing it would need another tool (rcedit).
 
 ## Self-test
 
@@ -47,6 +49,8 @@ Any supervising program can use `--secrets-stdin` the same way. It writes one li
 DPLS_DESKTOP_TEST_WS=<workspace> DPLS_DESKTOP_TEST_PASSPHRASE=<passphrase> \
 DPLS_DESKTOP_TEST_ADMIN_PASSWORD=<admin password> npx electron desktop --selftest
 ```
+
+`npm run desktop:selftest` at the root, or `npm run selftest` in `desktop/`, runs the same command.
 
 It drives the real window and prints one line `DPLS-SELFTEST {...}` with the results:
 
