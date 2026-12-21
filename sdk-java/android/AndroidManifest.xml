@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test app for the Java SDK on Android (test/android.test.ts): no activity, only an instrumentation that runs SDK commands. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.dpls.sdktest">
+    <application android:label="DPLS SDK test" android:debuggable="true" android:allowBackup="false" />
+    <instrumentation android:name="com.dpls.sdk.AndroidRunner" android:targetPackage="com.dpls.sdktest" android:label="DPLS SDK test" />
+</manifest>

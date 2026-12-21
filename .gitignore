@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.partial
+# never commit workspaces: they contain the key vault
+workspace*/
+demo/
+# local compilers (see sdk-c/README.md)
+.toolchain/
+sdk-c/build/
+# build output and local environments
+release/
+python/.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+python/build/
+sdk-java/build/

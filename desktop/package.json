@@ -1,0 +1,9 @@
+{
+  "name": "dpls-studio",
+  "productName": "DPLS Studio",
+  "version": "0.1.0",
+  "description": "DPLS Management Studio desktop window (Electron 22); the Studio server runs on the bundled Node 12",
+  "main": "main.js",
+  "private": true,
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Each test step runs through `report`, which on failure turns the end of its output into
+# one error annotation, so the reason is visible without downloading logs.
+env:
+  REPORT: |
+    report() {
+      set -o pipefail
+      "$@" 2>&1 | tee step.log && return 0
+      msg=$(grep -E 'error|Error|FAIL|warning|Assertion|expected|Traceback|failed' step.log | head -60 | sed -e 's/%/%25/g' -e 's/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g')
+      [ -n "$msg" ] || msg=$(tail -40 step.log | sed -e 's/%/%25/g' -e 's/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g')
+      echo "::error title=$1 failed::$msg"
+      return 1
+    }
+
+jobs:
+  c-sdk:
+    name: C SDK (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and self-test (make)
+        if: runner.os != 'Windows'
+        working-directory: sdk-c
+        run: |
+          eval "$REPORT"
+          report make CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror"
+          report make shared
+          report cc -std=c99 -Wall -Wextra -Werror -Iinclude -o build/example examples/example.c build/libdpls.a
+      - name: Sanitizer build (address + undefined behaviour)
+        if: runner.os != 'Windows'
+        working-directory: sdk-c
+        run: |
+          eval "$REPORT"
+          report cc -std=c99 -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -D_POSIX_C_SOURCE=200809L \
+             -Iinclude -Isrc -o build/dpls-c-asan src/main.c src/dpls.c src/cbor.c src/crypto.c src/platform.c
+          report ./build/dpls-c-asan selftest
+      - name: Build and self-test (build.cmd, MinGW gcc)
+        if: runner.os == 'Windows'
+        shell: cmd
+        working-directory: sdk-c
+        run: |
+          set CC=gcc
+          call build.cmd
+
+  node:
+    name: Node 12 suite (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 12
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 8
+      # The Electron binary is only used by the Windows desktop test.
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: ${{ runner.os != 'Windows' && '1' || '' }}
+      - name: npm test
+        run: |
+          eval "$REPORT"
+          report npm test
+        env:
+          DPLS_CC: ${{ runner.os == 'Windows' && 'gcc' || 'cc' }}
+          DPLS_TEST_VERBOSE: '1'
+
+  python:
+    name: Python SDK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install and test
+        working-directory: python
+        run: |
+          eval "$REPORT"
+          report python -m pip install -r requirements.txt
+          report python -m unittest discover -s . -p "test_*.py" -t .

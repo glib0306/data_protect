@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DPLS Management Studio</title>
+  <link rel="stylesheet" href="unlock.css">
+</head>
+<body>
+  <main class="card">
+    <h1>DPLS Management Studio</h1>
+    <p class="muted">Unlock a workspace to start.</p>
+    <form id="form" autocomplete="off">
+      <label for="ws">Workspace folder</label>
+      <div class="row">
+        <input id="ws" type="text" spellcheck="false" placeholder="C:\DPLS-Workspace" required>
+        <button type="button" id="browse">Browse…</button>
+      </div>
+      <label for="pass">Vault passphrase</label>
+      <input id="pass" type="password" required>
+      <details>
+        <summary>Automatic backups</summary>
+        <label for="rec">Recovery passphrase (optional)</label>
+        <input id="rec" type="password">
+        <p class="hint">With it, the Studio makes the automatic backups set under Settings while it is open.</p>
+      </details>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button type="submit" id="unlock" class="primary">Unlock</button>
+    </form>
+    <p class="hint">No workspace yet? Create one with <code>dpls init</code> (see the user guide, “Create the workspace”).</p>
+  </main>
+  <script src="unlock.js"></script>
+</body>
+</html>
